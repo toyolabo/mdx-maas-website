@@ -59,7 +59,7 @@ Authorization: Bearer <your-api-key>
 
 | パラメータ | 型 | 説明 |
 |---|---|---|
-| `max_tokens` | integer | 生成するトークン数の上限。省略すると長文になることがあります |
+| `max_tokens` | integer | 生成するトークン数の上限。省略時はサーバ側で 512 になります。用途に合わせて明示指定を推奨します |
 | `stop` | string または string[] | 生成を止める文字列（最大 4 本） |
 
 ### オプションパラメータ

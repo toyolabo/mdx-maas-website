@@ -16,7 +16,7 @@ mdx-MaaS のサービスおよび本サイトの更新情報を掲載します�
 
 ## 2026年11月29日
 
-- サンスクリット翻訳向けモデルを追加しました。ベースの **gemma-2-mitra-it**（`buddhist-nlp/gemma-2-mitra-it`）と、LoRA の **mitra-samhita-translation**（`yzk/mitra-samhita-translation`）、**gemma-2-mitra-it-rigveda-translation-jb-commentary**（`yzk/gemma-2-mitra-it-rigveda-translation-jb-commentary`）です。いずれも即時応答 API で利用でき、chat template は使わず学習時プロンプト全文を1メッセージで送ります。詳細は [利用可能なモデル一覧](models.md) をご覧ください。
+- サンスクリット翻訳向けモデルを追加しました。ベースの **gemma-2-mitra-it**（`buddhist-nlp/gemma-2-mitra-it`）と、LoRA の **mitra-samhita-translation**（`yzk/mitra-samhita-translation`）、**gemma-2-mitra-it-rigveda-translation-jb-commentary**（`yzk/gemma-2-mitra-it-rigveda-translation-jb-commentary`）です。いずれも **Completions API**（`POST /v1/completions`）専用で、学習時プロンプト全文を `prompt` に入れます。即時応答 API・チャットサービスでは使えません。使い方は [Completions API の使い方](docs/completions.md) を、モデルの説明は [利用可能なモデル一覧](models.md) をご覧ください。
 
 ## 2026年11月28日
 

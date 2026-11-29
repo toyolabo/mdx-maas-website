@@ -11,9 +11,10 @@
 # 項目:
 #   name:                 API の model パラメータに指定する値
 #   description:          モデルの説明（改行はそのままページの改行になる）
-#   chat:                 即時応答 API で使えるか（true / false）
+#   chat:                 即時応答 API（Chat Completions）で使えるか（true / false）
 #   batch:                Batch API で使えるか（true / false）
 #   embeddings:           埋め込み API で使えるか（true / false。省略時は false）
+#   completions:          Completions API で使えるか（true / false。省略時は false。Mitra 等）
 #   cold_start:           アクセスがないときに停止していて、起動待ちが発生するか（true / false）
 #   max_context_len:      本サービスでの最大コンテキスト長（トークン）
 #   original_context_len: モデル本来のコンテキスト長（トークン）
@@ -140,9 +141,10 @@
 - name: buddhist-nlp/gemma-2-mitra-it
   description: |
     Dharmamitra の Gemma-2 9B 翻訳モデル（ベース）。サンスクリット等から指定言語への翻訳向け。
-    chat template は使わず、学習時プロンプト全文を user メッセージ1本の content に入れて呼び出す（例: Please translate into English: … 🔽 Translation::）。改行は 🔽 に置き換え、stop に # を指定する。一般的なチャット用途には向かない。
-  chat: true
+    Completions API（POST /v1/completions）専用。学習時プロンプト全文を prompt に入れる（例: Please translate into English: … 🔽 Translation::）。改行は 🔽 に置き換え、stop に # を指定する。即時応答 API・チャットサービスでは使えない。
+  chat: false
   batch: false
+  completions: true
   cold_start: true
   max_context_len: 8192
   original_context_len: 8192
@@ -151,9 +153,10 @@
 - name: yzk/mitra-samhita-translation
   description: |
     上記 Mitra ベース上の LoRA。サンスクリット（Saṃhitā）から英語への翻訳向け。
-    chat template は使わず、学習時プロンプト全文を user メッセージ1本に入れる（### Input: / ### Translation:）。推奨 stop: "\n### Input:"、"\n### Commentary:"、"\n### Translation:"、"\n###"。一般的なチャット用途には向かない。
-  chat: true
+    Completions API 専用。学習時プロンプト全文を prompt に入れる（### Input: / ### Translation:）。推奨 stop: "\n### Input:"、"\n### Commentary:"、"\n### Translation:"、"\n###"。即時応答 API・チャットサービスでは使えない。
+  chat: false
   batch: false
+  completions: true
   cold_start: true
   max_context_len: 8192
   original_context_len: 8192
@@ -162,9 +165,10 @@
 - name: yzk/gemma-2-mitra-it-rigveda-translation-jb-commentary
   description: |
     上記 Mitra ベース上の LoRA。リグ・ヴェーダの英訳（commentary 付き入力）向け。
-    chat template は使わず、学習時プロンプト全文を user メッセージ1本に入れる（### Input: / ### Commentary: / ### Translation:）。推奨 stop: "\n### Input:"、"\n### Commentary:"、"\n### Translation:"、"\n###"。一般的なチャット用途には向かない。
-  chat: true
+    Completions API 専用。学習時プロンプト全文を prompt に入れる（### Input: / ### Commentary: / ### Translation:）。推奨 stop: "\n### Input:"、"\n### Commentary:"、"\n### Translation:"、"\n###"。即時応答 API・チャットサービスでは使えない。
+  chat: false
   batch: false
+  completions: true
   cold_start: true
   max_context_len: 8192
   original_context_len: 8192

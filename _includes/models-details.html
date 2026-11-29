@@ -1,12 +1,12 @@
 <!-- モデルごとの説明（データは _data/models.yml）。models.md で使う -->
 {%- for m in site.data.models %}
 {%- capture apis -%}
-{%- if m.chat and m.batch -%}即時応答 API、Batch API
-{%- elsif m.chat -%}即時応答 API
-{%- elsif m.batch -%}Batch API
-{%- elsif m.embeddings -%}埋め込み API
-{%- else -%}-
-{%- endif -%}
+{%- assign labels = "" -%}
+{%- if m.chat -%}{%- if labels != "" -%}{%- assign labels = labels | append: "、" -%}{%- endif -%}{%- assign labels = labels | append: "即時応答 API" -%}{%- endif -%}
+{%- if m.batch -%}{%- if labels != "" -%}{%- assign labels = labels | append: "、" -%}{%- endif -%}{%- assign labels = labels | append: "Batch API" -%}{%- endif -%}
+{%- if m.embeddings -%}{%- if labels != "" -%}{%- assign labels = labels | append: "、" -%}{%- endif -%}{%- assign labels = labels | append: "埋め込み API" -%}{%- endif -%}
+{%- if m.completions -%}{%- if labels != "" -%}{%- assign labels = labels | append: "、" -%}{%- endif -%}{%- assign labels = labels | append: "Completions API" -%}{%- endif -%}
+{%- if labels != "" -%}{{ labels }}{%- else -%}-{%- endif -%}
 {%- endcapture %}
 {%- capture context_len -%}
 {%- if m.max_context_len != m.original_context_len -%}

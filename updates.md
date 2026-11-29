@@ -2,7 +2,7 @@
 layout: page
 title: アップデート履歴
 description: mdx-MaaS のサービスおよび本サイトの更新情報を掲載します。
-last_modified_at: 2026-11-28
+last_modified_at: 2026-11-29
 ---
 
 mdx-MaaS のサービスおよび本サイトの更新情報を掲載します。
@@ -13,6 +13,10 @@ mdx-MaaS のサービスおよび本サイトの更新情報を掲載します�
   ## YYYY年M月D日
   - 更新内容を書く
 -->
+
+## 2026年11月29日
+
+- サンスクリット翻訳向けモデルを追加しました。ベースの **gemma-2-mitra-it**（`buddhist-nlp/gemma-2-mitra-it`）と、LoRA の **mitra-samhita-translation**（`yzk/mitra-samhita-translation`）、**gemma-2-mitra-it-rigveda-translation-jb-commentary**（`yzk/gemma-2-mitra-it-rigveda-translation-jb-commentary`）です。いずれも即時応答 API で利用でき、chat template は使わず学習時プロンプト全文を1メッセージで送ります。詳細は [利用可能なモデル一覧](models.md) をご覧ください。
 
 ## 2026年11月28日
 

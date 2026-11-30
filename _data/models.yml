@@ -125,6 +125,18 @@
   original_context_len: 8192
   huggingface: deepseek-ai/DeepSeek-OCR-2
 
+- name: yzk/paddleocr-vl-vedic-lora
+  description: |
+    PaddleOCR-VL-1.6 上の LoRA。写本・印刷のサンスクリット行画像を ISO 15919 へ起こす用途向け。
+    入力は行単位に切り出した画像と、プロンプト「OCR:」。Chat Completions（画像付き）で使う。Batch API には未対応。
+    アダプタは CC BY-NC 4.0。
+  chat: true
+  batch: false
+  cold_start: true
+  max_context_len: 8192
+  original_context_len: 8192
+  huggingface: yzk/paddleocr-vl-vedic-lora
+
 - name: google/embeddinggemma-2
   description: |
     Google DeepMind が開発した、テキストを 768 次元のベクトルに変換する埋め込みモデル。100 以上の言語に対応し、意味検索・RAG・分類・クラスタリングなどに使える。1 つの入力は 8,192 トークンまで。

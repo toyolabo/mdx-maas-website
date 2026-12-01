@@ -11,6 +11,10 @@ mdx-MaaS の [即時応答 API](docs/chat-completions.md)、[Batch API](docs/bat
 
 リストに含まれていないモデルで利用したいものがある場合は、[ユーザーポータル](index.md#model-requests) をご覧ください。
 
+## 第三者AIモデルの利用条件 {#model-terms}
+
+各モデルの利用条件（ライセンスおよび利用禁止事項）は、下の「モデルの説明」に掲示します。mdx-MaaS の[利用規約](https://drive.google.com/file/d/1Wc6LHwRGLGFkuJ-A_5EnEWv7Alqvd7Ex/view)第3条第3項により、利用者は掲示された条件にしたがって本サービスを利用するものとします。Gemma Terms of Use が適用されるモデルでは、同 Terms と [Gemma Prohibited Use Policy](https://gemma.ai/resources/prohibited-use/) へのリンクが、Agreement の写しおよび利用制限の通知に相当します。
+
 ## モデルの説明 {#details}
 
 {% include models-details.html %}

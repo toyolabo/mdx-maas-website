@@ -2,7 +2,7 @@
 layout: page
 title: アップデート履歴
 description: mdx-MaaS のサービスおよび本サイトの更新情報を掲載します。
-last_modified_at: 2026-11-29
+last_modified_at: 2026-12-01
 ---
 
 mdx-MaaS のサービスおよび本サイトの更新情報を掲載します。
@@ -13,6 +13,10 @@ mdx-MaaS のサービスおよび本サイトの更新情報を掲載します�
   ## YYYY年M月D日
   - 更新内容を書く
 -->
+
+## 2026年12月1日
+
+- [利用可能なモデル一覧](models.md) に、各モデルの利用条件（ライセンス）を掲示しました。利用規約第3条第3項の掲示です。Mitra 翻訳モデルには [Gemma Terms of Use](https://gemma.ai/resources/terms/) と [Gemma Prohibited Use Policy](https://gemma.ai/resources/prohibited-use/) を明示しています。
 
 ## 2026年11月29日
 

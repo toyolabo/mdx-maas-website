@@ -26,6 +26,12 @@
   {%- if m.huggingface %}
   <li>Hugging Face: <a href="https://huggingface.co/{{ m.huggingface }}" rel="noopener noreferrer">{{ m.huggingface | escape }}</a></li>
   {%- endif %}
+  {%- if m.license_name and m.license_url %}
+  <li>利用条件: <a href="{{ m.license_url }}" rel="noopener noreferrer">{{ m.license_name | escape }}</a></li>
+  {%- endif %}
+  {%- if m.prohibited_use_url %}
+  <li>禁止用途: <a href="{{ m.prohibited_use_url }}" rel="noopener noreferrer">Gemma Prohibited Use Policy</a></li>
+  {%- endif %}
   <li>起動待ち: {% if m.cold_start %}あり（しばらく利用がなかった場合、15〜20分程度かかります）{% else %}なし{% endif %}</li>
 </ul>
 {%- endfor %}

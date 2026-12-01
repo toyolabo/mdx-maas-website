@@ -19,6 +19,9 @@
 #   max_context_len:      本サービスでの最大コンテキスト長（トークン）
 #   original_context_len: モデル本来のコンテキスト長（トークン）
 #   huggingface:          Hugging Face のリポジトリ ID（org/model）。ページでは https://huggingface.co/ を前置する
+#   license_name:         利用条件の表示名（利用規約第3条第3項の掲示）
+#   license_url:          ライセンス本文の URL
+#   prohibited_use_url:   任意。提供者の利用禁止事項（例: Gemma Prohibited Use Policy）の URL
 
 - name: llm-jp/llm-jp-4.1-33b-thinking
   description: |
@@ -30,6 +33,8 @@
   max_context_len: 32768
   original_context_len: 65536
   huggingface: llm-jp/llm-jp-4.1-33b-thinking
+  license_name: Apache License 2.0
+  license_url: https://www.apache.org/licenses/LICENSE-2.0
 
 - name: llm-jp/llm-jp-4.1-33b-thinking-64k
   description: |
@@ -41,6 +46,8 @@
   max_context_len: 65536
   original_context_len: 65536
   huggingface: llm-jp/llm-jp-4.1-33b-thinking
+  license_name: Apache License 2.0
+  license_url: https://www.apache.org/licenses/LICENSE-2.0
 
 - name: llm-jp/llm-jp-4.1-32b-a3b-thinking
   description: 国立情報学研究所（NII）が開発した最新の日英対応の32B推論モデル
@@ -50,6 +57,8 @@
   max_context_len: 65536
   original_context_len: 65536
   huggingface: llm-jp/llm-jp-4.1-32b-a3b-thinking
+  license_name: Apache License 2.0
+  license_url: https://www.apache.org/licenses/LICENSE-2.0
 
 - name: llm-jp/llm-jp-4.1-8b-thinking
   description: 国立情報学研究所（NII）が開発した最新の日英対応の8B推論モデル
@@ -59,6 +68,8 @@
   max_context_len: 65536
   original_context_len: 65536
   huggingface: llm-jp/llm-jp-4.1-8b-thinking
+  license_name: Apache License 2.0
+  license_url: https://www.apache.org/licenses/LICENSE-2.0
 
 - name: openai/gpt-oss-20b
   description: OpenAI が公開した、最大 128k の長コンテキストと推論機能を有したモデル。
@@ -68,6 +79,8 @@
   max_context_len: 131072
   original_context_len: 131072
   huggingface: openai/gpt-oss-20b
+  license_name: Apache License 2.0
+  license_url: https://www.apache.org/licenses/LICENSE-2.0
 
 - name: google/gemma-4-31B-it-qat-w4a16-ct
   description: Google DeepMindが開発したGemma 4系の31Bパラメータのマルチモーダルモデルを、4bitに量子化したもの（量子化を前提に学習しており、精度の低下が小さい）。テキスト・画像入力とツール呼び出しに対応。
@@ -77,6 +90,8 @@
   max_context_len: 131072
   original_context_len: 262144
   huggingface: google/gemma-4-31B-it-qat-w4a16-ct
+  license_name: Apache License 2.0
+  license_url: https://www.apache.org/licenses/LICENSE-2.0
 
 - name: Qwen/Qwen3.6-27B-FP8
   description: Alibaba Qwenチームが開発した約27Bパラメータのマルチモーダル言語モデル。テキスト・画像・動画入力に対応し、Thinkingモードによる高度な推論が可能。
@@ -86,6 +101,8 @@
   max_context_len: 29792
   original_context_len: 262144
   huggingface: Qwen/Qwen3.6-27B-FP8
+  license_name: Apache License 2.0
+  license_url: https://www.apache.org/licenses/LICENSE-2.0
 
 - name: Qwen/Qwen3.8-27B
   description: |
@@ -96,6 +113,8 @@
   max_context_len: 210896
   original_context_len: 262144
   huggingface: Qwen/Qwen3.8-27B
+  license_name: Apache License 2.0
+  license_url: https://www.apache.org/licenses/LICENSE-2.0
 
 - name: Qwen/Qwen3.8-27B-FP8
   description: |
@@ -106,6 +125,8 @@
   max_context_len: 32928
   original_context_len: 262144
   huggingface: Qwen/Qwen3.8-27B-FP8
+  license_name: Apache License 2.0
+  license_url: https://www.apache.org/licenses/LICENSE-2.0
 
 - name: Qwen/Qwen3-VL-8B-Instruct
   description: |
@@ -116,6 +137,8 @@
   max_context_len: 105264
   original_context_len: 262144
   huggingface: Qwen/Qwen3-VL-8B-Instruct
+  license_name: Apache License 2.0
+  license_url: https://www.apache.org/licenses/LICENSE-2.0
 
 - name: deepseek-ai/DeepSeek-OCR-2
   description: DeepSeekが開発した約3BパラメータのOCR特化ビジョン言語モデル。画像からのテキスト抽出・Markdown変換を得意とする。
@@ -125,6 +148,8 @@
   max_context_len: 8192
   original_context_len: 8192
   huggingface: deepseek-ai/DeepSeek-OCR-2
+  license_name: Apache License 2.0
+  license_url: https://www.apache.org/licenses/LICENSE-2.0
 
 - name: google/embeddinggemma-2
   description: |
@@ -137,11 +162,15 @@
   max_context_len: 8192
   original_context_len: 262144
   huggingface: google/embeddinggemma-2
+  license_name: Apache License 2.0
+  license_url: https://www.apache.org/licenses/LICENSE-2.0
+  prohibited_use_url: https://gemma.ai/resources/prohibited-use/
 
 - name: buddhist-nlp/gemma-2-mitra-it
   description: |
     Dharmamitra の Gemma-2 9B 翻訳モデル（ベース）。サンスクリット等から指定言語への翻訳向け。
     Completions API（POST /v1/completions）専用。学習時プロンプト全文を prompt に入れる（例: Please translate into English: … 🔽 Translation::）。改行は 🔽 に置き換え、stop に # を指定する。即時応答 API・チャットサービスでは使えない。
+    本モデルは Gemma 2 系の Model Derivative であり、下記の利用条件・禁止用途に従うこと。
   chat: false
   batch: false
   completions: true
@@ -149,11 +178,15 @@
   max_context_len: 8192
   original_context_len: 8192
   huggingface: buddhist-nlp/gemma-2-mitra-it
+  license_name: Gemma Terms of Use
+  license_url: https://gemma.ai/resources/terms/
+  prohibited_use_url: https://gemma.ai/resources/prohibited-use/
 
 - name: yzk/mitra-samhita-translation
   description: |
     上記 Mitra ベース上の LoRA。サンスクリット（Saṃhitā）から英語への翻訳向け。
     Completions API 専用。学習時プロンプト全文を prompt に入れる（### Input: / ### Translation:）。推奨 stop: "\n### Input:"、"\n### Commentary:"、"\n### Translation:"、"\n###"。即時応答 API・チャットサービスでは使えない。
+    本モデルは Gemma 2 系の Model Derivative であり、下記の利用条件・禁止用途に従うこと。
   chat: false
   batch: false
   completions: true
@@ -161,11 +194,15 @@
   max_context_len: 8192
   original_context_len: 8192
   huggingface: yzk/mitra-samhita-translation
+  license_name: Gemma Terms of Use
+  license_url: https://gemma.ai/resources/terms/
+  prohibited_use_url: https://gemma.ai/resources/prohibited-use/
 
 - name: yzk/gemma-2-mitra-it-rigveda-translation-jb-commentary
   description: |
     上記 Mitra ベース上の LoRA。リグ・ヴェーダの英訳（commentary 付き入力）向け。
     Completions API 専用。学習時プロンプト全文を prompt に入れる（### Input: / ### Commentary: / ### Translation:）。推奨 stop: "\n### Input:"、"\n### Commentary:"、"\n### Translation:"、"\n###"。即時応答 API・チャットサービスでは使えない。
+    本モデルは Gemma 2 系の Model Derivative であり、下記の利用条件・禁止用途に従うこと。
   chat: false
   batch: false
   completions: true
@@ -173,3 +210,6 @@
   max_context_len: 8192
   original_context_len: 8192
   huggingface: yzk/gemma-2-mitra-it-rigveda-translation-jb-commentary
+  license_name: Gemma Terms of Use
+  license_url: https://gemma.ai/resources/terms/
+  prohibited_use_url: https://gemma.ai/resources/prohibited-use/

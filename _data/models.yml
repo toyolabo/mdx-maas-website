@@ -158,8 +158,8 @@
   chat: true
   batch: false
   cold_start: true
-  max_context_len: 8192
-  original_context_len: 8192
+  max_context_len: 131072
+  original_context_len: 131072
   huggingface: yzk/paddleocr-vl-vedic-lora
   license_name: CC BY-NC 4.0
   license_url: https://creativecommons.org/licenses/by-nc/4.0/

@@ -2,7 +2,7 @@
 layout: home
 title: mdx-MaaS ユーザーポータル
 description: 生成AIモデルを安全かつ効率的に活用するための推論基盤 mdx-MaaS のユーザーポータルです。
-last_modified_at: 2026-11-28
+last_modified_at: 2026-12-01
 ---
 
 ## mdx-MaaSについて {#about}
@@ -129,6 +129,14 @@ client = OpenAI(
 - 使い方のドキュメント
 
   [埋め込み API（Embeddings API）の使い方](docs/embeddings.md)
+
+### Completions API {#completions-api}
+
+学習時プロンプトの続きを生成します。Mitra 翻訳など、チャット形式ではなくテキスト補完として使うモデル向けです。しばらく利用がなかったモデルでは、最初の応答までに 15〜20 分程度かかることがあります。
+
+- 使い方のドキュメント
+
+  [Completions API の使い方](docs/completions.md)
 
 ### 使用量の確認 {#usage-api}
 

@@ -2,7 +2,7 @@
 layout: page
 title: アップデート履歴
 description: mdx-MaaS のサービスおよび本サイトの更新情報を掲載します。
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-02
 ---
 
 mdx-MaaS のサービスおよび本サイトの更新情報を掲載します。
@@ -14,12 +14,9 @@ mdx-MaaS のサービスおよび本サイトの更新情報を掲載します�
   - 更新内容を書く
 -->
 
-## 2026年12月1日
+## 2026年12月2日
 
 - [利用可能なモデル一覧](models.md) に、各モデルの利用条件（ライセンス）を掲示しました。利用規約第3条第3項の掲示です。Mitra 翻訳モデルには [Gemma Terms of Use](https://gemma.ai/resources/terms/) と [Gemma Prohibited Use Policy](https://gemma.ai/resources/prohibited-use/) を明示しています。
-
-## 2026年11月29日
-
 - サンスクリット翻訳向けモデルを追加しました。ベースの **gemma-2-mitra-it**（`buddhist-nlp/gemma-2-mitra-it`）と、LoRA の **mitra-samhita-translation**（`yzk/mitra-samhita-translation`）、**gemma-2-mitra-it-rigveda-translation-jb-commentary**（`yzk/gemma-2-mitra-it-rigveda-translation-jb-commentary`）です。いずれも **Completions API**（`POST /v1/completions`）専用で、学習時プロンプト全文を `prompt` に入れます。即時応答 API・チャットサービスでは使えません。使い方は [Completions API の使い方](docs/completions.md) を、モデルの説明は [利用可能なモデル一覧](models.md) をご覧ください。
 
 ## 2026年11月28日

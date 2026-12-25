@@ -77,3 +77,25 @@ hr {
   border: 0;
   border-top: 1px solid #e8e8e8;
 }
+
+// お知らせ枠（サービス停止・メンテナンスなど）。
+// 使い方: <div class="site-notice" markdown="1"> ... </div> で囲む（見出しは ## を使う）。
+// 目立ちすぎないよう、FAQ の開閉トグルと同じグレー系の配色にしている。
+.site-notice {
+  margin: 1.5em 0 2.5em;
+  padding: 16px 20px;
+  border: 1px solid #e8e8e8;
+  border-radius: 6px;
+  background: #f8f9fa;
+
+  h2 {
+    margin-top: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+    font-size: 1.3em;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}

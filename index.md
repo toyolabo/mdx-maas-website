@@ -2,8 +2,27 @@
 layout: home
 title: mdx-MaaS ユーザーポータル
 description: 生成AIモデルを安全かつ効率的に活用するための推論基盤 mdx-MaaS のユーザーポータルです。
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-25
 ---
+
+<div class="site-notice" markdown="1">
+
+## サービス停止のお知らせ（2027年1月下旬まで） {#service-suspension}
+
+mdx-MaaS は、クラウド基盤 mdx で発生した外部からの不正アクセスを受け、2026年12月9日より全サービス（API および Chat UI）を予防的に停止しています。
+
+mdx の復旧スケジュールに合わせ、mdx-MaaS 側でもセキュリティ対策として構成の見直しと点検を実施するため、2027年1月下旬まで停止を継続する予定です。
+
+ご不便をおかけし、誠に申し訳ございません。
+
+- **停止期間**: 2026年12月9日 〜 2027年1月下旬
+- **対象**: 全サービス（API および Chat UI）
+- **再開時の提供範囲**: API のみ
+- **Chat UI**: 当面の間、休止します。再開は、今後のニーズやセキュリティ対策の状況を踏まえて検討します。
+
+不正アクセスの詳細は、[mdx のお知らせ](https://www.u-tokyo.ac.jp/focus/ja/articles/z0310_00005.html)をご覧ください。
+
+</div>
 
 ## mdx-MaaSについて {#about}
 

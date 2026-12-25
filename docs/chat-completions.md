@@ -1,8 +1,8 @@
 ---
 layout: page
 title: 即時応答 API（Chat Completions API）
-description: mdx-MaaS の即時応答 API（OpenAI 互換の Chat Completions API）の使い方です。認証、リクエストパラメータ、Python と curl の使用例、エラーへの対応を説明します。
-last_modified_at: 2026-11-19
+description: mdx-MaaS の即時応答 API（OpenAI 互換の Chat Completions API）の使い方です。認証、リクエストパラメータ、Web 検索（web_search ツール）の使い方と同時に投げてよい数、Python と curl の使用例、エラーへの対応を説明します。
+last_modified_at: 2026-12-25
 ---
 
 mdx-MaaS の **即時応答 API**（OpenAI 互換の Chat Completions API）の使い方です。API キーをお持ちでない方は、[ユーザーポータル](../index.md#application-process) から利用を申請してください。
@@ -70,6 +70,83 @@ OpenAI互換のその他のパラメータ（`top_p`, `frequency_penalty`, `pres
 
 - **reasoning** (object, ストリーミング時のみ): 推論（reasoning）出力の制御
     - `{"exclude": true}` を指定すると、ストリーミング出力から reasoning を除外し、通常の応答テキストのみを返します。Python SDK では `extra_body={"reasoning": {"exclude": True}}` で指定します。
+- **tools** (array): ツール呼び出し（function calling）の定義。対応モデルではそのままモデルに渡されます。`web_search` という名前のツールを入れると、サーバ側で Web 検索を行います（[Web 検索](#web-search)）。
+
+## Web 検索（`web_search`） {#web-search}
+
+`tools` に `web_search` を入れると、サーバ側が Web 検索を行い、結果をモデルに渡して回答させます。利用者側で検索ツールを実装したり、ツール呼び出しの結果を返したりする必要はありません。指定は次のどちらでも同じ意味になります。
+
+```json
+{"tools": [{"type": "function", "function": {"name": "web_search"}}]}
+```
+
+```json
+{"tools": [{"type": "web_search_20250305", "name": "web_search", "max_uses": 3}]}
+```
+
+### 対応モデル
+
+Web 検索に対応しているのは、ツール呼び出しに対応した次のモデルです（2026 年 12 月時点。[利用可能なモデル一覧](../models.md) も参照）。
+
+- `openai/gpt-oss-20b`
+- `llm-jp/llm-jp-4.1-8b-thinking`、`llm-jp/llm-jp-4.1-32b-a3b-thinking`、`llm-jp/llm-jp-4.1-33b-thinking`、`llm-jp/llm-jp-4.1-33b-thinking-64k`
+- `Qwen/Qwen3.8-27B`、`Qwen/Qwen3.8-27B-FP8`
+- `google/gemma-4-31B-it-qat-w4a16-ct`
+
+対応していないモデルに `web_search` を付けてもエラーにはならず、`web_search` を外した通常の回答が返ります。
+
+### 動作
+
+- モデルが検索語を決め、サーバが社内の検索エンジンで検索して、上位 5 件（タイトル・URL・抜粋）をモデルに渡します。モデルはそれを読んで回答します。
+- 検索結果が 0 件のことがあります。
+- 検索から回答までの全体で 120 秒 を超えると 504 を返します。
+
+### 同時に投げてよい数（並列） {#concurrency}
+
+- 1 つの API キーがモデルごとに同時に投げられるリクエスト数には上限があります（Web 検索を使わないリクエストも同じ上限です）。超えた分は 429 を返します（`Retry-After: 10` ヘッダー付き）。
+
+  | モデル | 同時リクエスト数の上限（API キーごと） |
+  |---|---|
+  | `openai/gpt-oss-20b`、`llm-jp/llm-jp-4.1-8b-thinking`、`google/gemma-4-31B-it-qat-w4a16-ct`、`Qwen/Qwen3-VL-8B-Instruct`、`deepseek-ai/DeepSeek-OCR-2` | 10 |
+  | `llm-jp/llm-jp-4.1-32b-a3b-thinking` | 8 |
+  | `llm-jp/llm-jp-4.1-33b-thinking`、`llm-jp/llm-jp-4.1-33b-thinking-64k`、`Qwen/Qwen3.6-27B-FP8`、`Qwen/Qwen3.8-27B`、`Qwen/Qwen3.8-27B-FP8` | 4 |
+  （2026 年 12 月時点。上限は運用の状況で変わることがあります。）
+
+### 使用例（Python）
+
+```python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://api.maas.mdx1.jp/v1",
+    api_key="your-api-key-here",
+    timeout=1800,  # 30 分
+)
+
+completion = client.chat.completions.create(
+    model="openai/gpt-oss-20b",
+    messages=[
+        {"role": "user", "content": "今週発表された国内の経済ニュースを 3 つ挙げてください。"}
+    ],
+    tools=[{"type": "function", "function": {"name": "web_search"}}],
+)
+
+print(completion.choices[0].message.content)
+```
+
+### 使用例（curl）
+
+```bash
+curl -X POST "https://api.maas.mdx1.jp/v1/chat/completions" \
+  --max-time 1800 \
+  -H "Authorization: Bearer your-api-key-here" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "openai/gpt-oss-20b",
+    "messages": [{"role": "user", "content": "今日の東京の天気を調べて一言で教えてください。"}],
+    "tools": [{"type": "function", "function": {"name": "web_search"}}]
+  }'
+```
 
 ## レスポンス形式
 
@@ -354,7 +431,7 @@ APIは以下のHTTPステータスコードを返す可能性があります:
 
 ### 429 Too Many Requests
 
-- **原因**: 短期ウィンドウまたは長期ウィンドウのトークン上限を超えた、もしくは同時リクエスト数が上限を超えた
+- **原因**: 短期ウィンドウまたは長期ウィンドウのトークン上限を超えた、もしくは同時リクエスト数が上限を超えた（API キー × モデルの上限は [同時に投げてよい数](#concurrency)）
 - **レスポンス例（短期ウィンドウ超過）**:
 
     ```json
@@ -379,8 +456,17 @@ APIは以下のHTTPステータスコードを返す可能性があります:
     }
     ```
 
+- **レスポンス例（API キー × モデルの同時リクエスト数超過。`Retry-After: 10` ヘッダーが付く）**:
+
+    ```json
+    {
+      "detail": "Too many concurrent requests to llm-jp/llm-jp-4.1-33b-thinking from this API key (limit: 4). Please wait for your running requests to finish, then try again."
+    }
+    ```
+
 - **対処法**:
     - しばらく待ってから再試行する（短期ウィンドウは時間が経つほど古い使用量がウィンドウから外れる）
+    - 同時リクエスト数の超過なら、実行中のリクエストが終わるのを待つか `Retry-After` の秒数を空けて再送する。並列数を上限より少なくする（[同時に投げてよい数](#concurrency)）
     - 投入前に `GET /v1/usage` で現在の使用量・残量を確認する。詳細は [使用量確認 API](usage.md) を参照
     - 上限の引き上げが必要な場合は管理者に依頼する
 
@@ -442,7 +528,8 @@ except Exception as e:
 
 ## 制限事項
 
-- **タイムアウト**: サーバー側のリクエストのタイムアウトは1800秒（30分）
+- **タイムアウト**: サーバー側のリクエストのタイムアウトは1800秒（30分）。Web 検索（`web_search` ツール）を使うリクエストは、検索から回答までの全体で 120 秒
+- **同時リクエスト数**: API キーごとに、モデル別の同時リクエスト数の上限があります（4〜10。超えると 429 と `Retry-After`）。Web 検索付きのリクエストは検索が終わるまで枠を使い続けるため、並列数は上限より少なめにしてください（[同時に投げてよい数](#concurrency)）
 - **トークン制限（ウィンドウ上限）**: API キーごとに「短期ウィンドウ（直近 N 時間、既定 3 時間）」「長期ウィンドウ（直近 N 日、既定 7 日）」のスライディング合計トークン上限が設定されている場合があります。超過時は **429 Too Many Requests** が返り、レスポンスの `detail` に `"Chat short-window"` または `"Chat long-window"` を含みます。バッチ推論側の上限とは別管理です。現在の使用量・残量は `GET /v1/usage` で確認できます（[使用量確認 API](usage.md)）。
 
 ## ベストプラクティス

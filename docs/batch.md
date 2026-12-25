@@ -1,8 +1,8 @@
 ---
 layout: page
 title: Batch API（バッチ推論）
-description: mdx-MaaS の Batch API（バッチ推論）の使い方です。入力ファイル（JSONL）の形式、Python と curl の使用例、ステータス、トークン上限を説明します。
-last_modified_at: 2026-11-19
+description: mdx-MaaS の Batch API（バッチ推論）の使い方です。入力ファイル（JSONL）の形式、Web 検索（web_search ツール）の使い方、Python と curl の使用例、ステータス、トークン上限を説明します。
+last_modified_at: 2026-12-25
 ---
 
 mdx-MaaS の **Batch API**（バッチ推論）の使い方です。API キーをお持ちでない方は、[ユーザーポータル](../index.md#application-process) から利用を申請してください。
@@ -96,6 +96,21 @@ client = OpenAI(
 {"custom_id": "req-002", "method": "POST", "url": "/v1/chat/completions", "body": {"model": "openai/gpt-oss-20b", "messages": [{"role": "user", "content": "オイラーの公式について教えてください。"}]}}
 {"custom_id": "req-003", "method": "POST", "url": "/v1/chat/completions", "body": {"model": "openai/gpt-oss-20b", "messages": [{"role": "system", "content": "あなたは専門家です。"}, {"role": "user", "content": "量子力学の基礎を簡潔に説明してください。"}]}}
 ```
+
+### Web 検索を使う {#web-search}
+
+`body.tools` に `web_search` を入れると、Web 検索を行い、結果を踏まえた回答が返る。指定は次のどちらでもよい（即時応答 API の [Web 検索](chat-completions.md#web-search) と同じ仕組み）。
+
+```jsonl
+{"custom_id": "ws-001", "method": "POST", "url": "/v1/chat/completions", "body": {"model": "llm-jp/llm-jp-4.1-8b-thinking", "messages": [{"role": "user", "content": "今週発表された国内の経済ニュースを 3 つ挙げてください。"}], "tools": [{"type": "web_search_20250305", "name": "web_search", "max_uses": 3}]}}
+{"custom_id": "ws-002", "method": "POST", "url": "/v1/chat/completions", "body": {"model": "llm-jp/llm-jp-4.1-8b-thinking", "messages": [{"role": "user", "content": "今週発表された国内の経済ニュースを 3 つ挙げてください。"}], "tools": [{"type": "function", "function": {"name": "web_search"}}]}}
+```
+
+- 対応モデル（2026 年 12 月時点）: `openai/gpt-oss-20b`、`google/gemma-4-31B-it-qat-w4a16-ct`、`llm-jp/llm-jp-4.1-8b-thinking`、`llm-jp/llm-jp-4.1-32b-a3b-thinking`、`llm-jp/llm-jp-4.1-33b-thinking`、`llm-jp/llm-jp-4.1-33b-thinking-64k`。対応していないモデルの行はエラーにならず、`web_search` を外した通常の回答になる。
+- **検索はバッチ全体で同時 2 件まで**。`web_search` 付きの行は検索の順番待ちの間もそのモデルの処理枠を使うので、検索付きの行が多いバッチは完了までに時間がかかり、同じモデルの他の行も待つ。1 行あたりの上限は 4 時間で、超えた行は `failed` になる。**検索が必要な行は、検索しない行とは別のバッチに分けることを推奨する。**
+- `max_tokens` は付けないか十分大きくする。思考（reasoning）も `max_tokens` に数えるため、小さいと検索の前に打ち切られ（`finish_reason: "length"`）、検索せずに終わる。
+- 結果の `usage` は検索の往復を含む全ターンの合算。処理中トークン上限は投入時の本文でしか数えないため、実消費は見積りより大きくなりうる。
+- モデルが出した検索語と、モデルに渡した検索結果（URL・タイトル・抜粋）は、プロンプトや回答と同じく運営側の記録に残る（チャット履歴のオプトアウトと同じ扱い）。
 
 ---
 
@@ -336,6 +351,7 @@ API キーごとに「処理中・処理待ちの入力トークン数の合計�
 - **ファイル・バッチのスコープ**: 自分がアップロードしたファイル／作成したバッチのみ取得可能。別の API キーで作成したリソースは 404 になる
 - **処理中トークン上限**: API キーごとに「処理中・処理待ち」の入力トークン合計の上限が設定されている場合がある。超過時はバッチ作成時に 429 が返る（上記「処理中トークン上限」を参照）
 - **バッチ用ウィンドウ上限**: API キーごとに「直近 N 時間 / N 日のバッチ推論使用トークン合計」の上限が設定されている場合がある。超過時はバッチ作成時に 429 が返る（上記「バッチ用ウィンドウ上限」を参照）。`GET /v1/usage` で現在の使用量を確認できる
+- **Web 検索**: 行ごとのオプトイン（上記「[Web 検索を使う](#web-search)」）。検索はバッチ全体で同時 2 件までで、検索付きの行は順番待ちの間もモデルの処理枠を使う（1 行あたりの上限は 4 時間）。検索付きの行は別のバッチに分けるとよい
 
 ---
 

@@ -2,7 +2,7 @@
 layout: page
 title: アップデート履歴
 description: mdx-MaaS のサービスおよび本サイトの更新情報を掲載します。
-last_modified_at: 2026-12-25
+last_modified_at: 2026-12-27
 ---
 
 mdx-MaaS のサービスおよび本サイトの更新情報を掲載します。
@@ -13,6 +13,11 @@ mdx-MaaS のサービスおよび本サイトの更新情報を掲載します�
   ## YYYY年M月D日
   - 更新内容を書く
 -->
+
+## 2026年12月27日
+
+- チャットサービス（Chat UI）の休止にともない、[チャットサービス利用案内](chat.md) と [チャットサービス利用案内（学認ユーザー向け）](chat-gakunin.md) を休止のお知らせに変更しました。チャットサービスの利用申請の受付は停止しています。
+- 2027 年 1 月の再開以降に API へ適用される入力のルール（受け付けるパラメータの許可リストと上限、画像・動画・音声の base64 指定、使用量の計上方法、秒あたりのリクエスト数の上限、Batch API のファイル削除と保存量の上限、Anthropic Messages API 互換エンドポイントの制限）を、[即時応答 API](docs/chat-completions.md)、[Completions API](docs/completions.md)、[埋め込み API](docs/embeddings.md)、[Batch API](docs/batch.md) の使い方のドキュメントに追記しました。[使用量確認 API](docs/usage.md) の説明も、計上方法の変更に合わせて更新しました。
 
 ## 2026年12月25日
 

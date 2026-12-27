@@ -1,15 +1,17 @@
 ---
 layout: page
 title: 使用量確認 API（Usage API）
-description: mdx-MaaS の使用量確認 API（GET /v1/usage）の使い方です。API キーごとのトークン使用量・上限・残量を確認できます。
-last_modified_at: 2026-11-19
+description: mdx-MaaS の使用量確認 API（GET /v1/usage）の使い方です。API キーごとのトークン使用量・上限・残量を確認できます。2027 年 1 月の再開以降の計上方法（処理中の分の仮計上、埋め込み API の計上、既定の上限）も説明します。
+last_modified_at: 2026-12-27
 ---
 
-mdx-MaaS の **使用量確認 API** の使い方です。即時応答 API と Batch API のトークン使用量・上限・残量を確認できます。
+mdx-MaaS の **使用量確認 API** の使い方です。即時応答 API（Completions API・埋め込み API を含む）と Batch API のトークン使用量・上限・残量を確認できます。
+
+> 2027 年 1 月の再開以降、使用量の数え方が変わります。処理中のリクエストの見積もり分を含めること、埋め込み API・Completions API の使用量が `chat` に入ること、上限が未設定の API キーにも既定の上限が適用されること（`limit_tokens` が `null` にならないこと）が主な変更です。詳しくは本ページの「[ウィンドウの仕様](#windows)」と [即時応答 API の「使用量の計上」](chat-completions.md#accounting) をご覧ください。
 
 ## 概要
 
-使用量確認 API は、認証 API キーの現在のトークン使用量・上限・残量を取得するためのエンドポイントである。Chat Completions API と Batch 推論 API のそれぞれについて、短期ウィンドウ（直近 N 時間）と長期ウィンドウ（直近 N 日）のスライディング合計を返す。
+使用量確認 API は、認証 API キーの現在のトークン使用量・上限・残量を取得するためのエンドポイントである。Chat 枠（Chat Completions API・Completions API・Embeddings API）と Batch 推論 API のそれぞれについて、短期ウィンドウ（直近 N 時間）と長期ウィンドウ（直近 N 日）のスライディング合計を返す。
 
 **エンドポイント**: `GET /v1/usage`
 
@@ -49,9 +51,9 @@ Authorization: Bearer <your-api-key>
 
 ## レスポンス形式
 
-レスポンスは JSON 形式で、`chat`（Chat Completions API の使用量）と `batch`（Batch 推論 API の使用量）の 2 つのセクションに分かれる。それぞれが「短期ウィンドウ」と「長期ウィンドウ」を持つ。
+レスポンスは JSON 形式で、`chat`（Chat Completions API・Completions API・Embeddings API の使用量）と `batch`（Batch 推論 API の使用量）の 2 つのセクションに分かれる。それぞれが「短期ウィンドウ」と「長期ウィンドウ」を持つ。
 
-### レスポンス例（上限が設定されているケース）
+### レスポンス例
 
 ```json
 {
@@ -87,43 +89,9 @@ Authorization: Bearer <your-api-key>
 }
 ```
 
-### レスポンス例（上限が未設定のケース）
+### 上限が個別に設定されていない API キー
 
-上限が設定されていない（無制限）ウィンドウでは、`limit_tokens` と `remaining_tokens` が `null` として返る。使用量 `used_tokens` は上限の有無に関わらず常に集計値を返す。
-
-```json
-{
-  "api_key_id": 1,
-  "chat": {
-    "short_window": {
-      "window_hours": 3,
-      "used_tokens": 12345,
-      "limit_tokens": null,
-      "remaining_tokens": null
-    },
-    "long_window": {
-      "window_days": 7,
-      "used_tokens": 234567,
-      "limit_tokens": null,
-      "remaining_tokens": null
-    }
-  },
-  "batch": {
-    "short_window": {
-      "window_hours": 3,
-      "used_tokens": 0,
-      "limit_tokens": null,
-      "remaining_tokens": null
-    },
-    "long_window": {
-      "window_days": 7,
-      "used_tokens": 0,
-      "limit_tokens": null,
-      "remaining_tokens": null
-    }
-  }
-}
-```
+2027 年 1 月の再開以降、API キーに個別の上限が設定されていない場合は、既定の上限（2026 年 12 月時点: Chat 枠・Batch 枠とも短期 2,000,000 トークン / 3 時間、長期 20,000,000 トークン / 7 日。運用の状況で見直すことがある）が適用され、`limit_tokens` と `remaining_tokens` にはその値が入る。`limit_tokens` が `null`（無制限）になることはない。
 
 ### フィールド説明
 
@@ -141,15 +109,15 @@ Authorization: Bearer <your-api-key>
 |------------|------|------|
 | `window_hours` | integer | 短期ウィンドウの長さ（時間単位、`short_window` のみ） |
 | `window_days` | integer | 長期ウィンドウの長さ（日数単位、`long_window` のみ） |
-| `used_tokens` | integer | このウィンドウ内で消費された合計トークン数（input + output） |
-| `limit_tokens` | integer \| null | このウィンドウの上限トークン数。`null` は無制限 |
-| `remaining_tokens` | integer \| null | 残量（`limit_tokens - used_tokens`、最小 0）。`limit_tokens` が `null` の場合は `null` |
+| `used_tokens` | integer | このウィンドウ内で消費された合計トークン数（input + output）。処理中のリクエストの見積もり分（仮計上）を含む |
+| `limit_tokens` | integer | このウィンドウの上限トークン数。個別の設定がない API キーには既定値が入る |
+| `remaining_tokens` | integer | 残量（`limit_tokens - used_tokens`、最小 0） |
 
-### ウィンドウの仕様
+### ウィンドウの仕様 {#windows}
 
 - **スライディングウィンドウ**: 「ちょうど直近 N 時間 / N 日」を基準とした移動集計である。固定の暦時間（毎日 0 時リセット等）ではない。
-- **集計値**: Chat Completions API および Batch 推論 API の応答に含まれた `total_tokens`（input + output）の合計値。
-- **Chat / Batch の分離**: Chat 用のウィンドウ集計には Chat の使用量のみ、Batch 用のウィンドウ集計には Batch の使用量のみが含まれる。両者は独立に上限判定される。
+- **集計値**: 完了したリクエストの応答に含まれた `total_tokens`（input + output）の合計に、処理中のリクエストの入力量の見積もり（仮計上）を足した値。仮計上は、リクエストの完了（成功・失敗・クライアントによる切断のいずれでも）時に実際の値に置き換わる。レート制限（429）の判定もこの値で行う。
+- **Chat / Batch の分離**: `chat` には Chat Completions API・Completions API・Embeddings API の使用量が、`batch` には Batch 推論 API の使用量だけが含まれる。両者は独立に上限判定される。Web 検索（`web_search`）を使ったリクエストは、検索の往復を含む全ターンのトークンが計上される。
 - **ウィンドウ幅の既定値**: 短期 3 時間、長期 7 日。実際の値はレスポンスの `window_hours` / `window_days` を参照すること（管理者の設定により変わる可能性がある）。
 
 ---
@@ -201,8 +169,7 @@ print(
 data = httpx.get(f"{BASE_URL}/v1/usage", headers=headers).json()
 remaining = data["batch"]["long_window"]["remaining_tokens"]
 
-# 上限が無制限（None）の場合は常に投入可
-if remaining is None or remaining >= 500_000:
+if remaining >= 500_000:
     # バッチを投入する
     ...
 else:
@@ -233,13 +200,16 @@ else:
 ## 制限事項・注意事項
 
 - **取得できるのは自分の API キーの使用量のみ**。他ユーザーの使用量は取得できない。
-- **集計はリアルタイム**だが、Chat の使用量はリクエスト完了後に記録される。ストリーミング応答の場合、ストリーム終了後に集計に反映される。
+- **集計はリアルタイム**である。処理中のリクエストは入力量の見積もりで仮計上され、完了後（ストリーミングはストリーム終了後。クライアントが途中で切断した場合も含む）に実際のトークン数に置き換わる。
 - **`used_tokens` の単位**: モデルごとの tokenizer で算出された値である。クライアント側で再計算した値とは多少ずれる可能性がある。
-- **レートリミット超過時の挙動**: `/v1/usage` 自体にはレートリミットはかからない（軽量な参照 API のため）。ただし、Chat / Batch 側のレートリミット超過時は 429 が返る点に注意。詳細は以下を参照。
+- **レートリミット超過時の挙動**: `/v1/usage` 自体にはトークンのウィンドウ上限はかからない（軽量な参照 API のため）。ただし、秒あたりのリクエスト数の上限（API キーごとに 60 リクエスト/秒など。[リクエスト数の上限](chat-completions.md#gateway-limits)）は他の API と共通にかかるので、短い間隔でのポーリングは避けること。Chat / Batch 側のレートリミット超過時は 429 が返る点に注意。詳細は以下を参照。
+- **データベース障害時**: 使用量の記録・上限の判定に使うデータベースに障害があるときは、Chat / Batch 側のリクエストは受け付けずに 503 を返す。
 
 ---
 
 ## 関連ドキュメント
 
-- [即時応答 API](chat-completions.md) - Chat Completions API（Chat 用ウィンドウ上限超過時の挙動）
+- [即時応答 API](chat-completions.md) - Chat Completions API（Chat 用ウィンドウ上限超過時の挙動、[使用量の計上](chat-completions.md#accounting)）
+- [埋め込み API](embeddings.md) - Embeddings API（使用量は `chat` に計上）
+- [Completions API](completions.md) - テキスト補完（使用量は `chat` に計上）
 - [Batch API](batch.md) - バッチ推論 API（Batch 用ウィンドウ上限超過時の挙動）

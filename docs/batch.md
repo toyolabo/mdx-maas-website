@@ -96,7 +96,9 @@ client = OpenAI(
 
 - 検査は **アップロード（`POST /v1/files`）のときに全行に対して行う**。不正な行があると、**最初の不正な行の行番号と理由**を `detail` に入れた **400** を返し、ファイルは保存されない（保存量の上限にも数えない）。バッチ作成（`POST /v1/batches`）のときにも同じ検査をもう一度行う（アップロード後にモデルの設定や上限が変わることがあるため）。不合格ならバッチは作成されない。
 - 検査の内容: `body` のキーは許可リストにあるものだけ（`top_k`・`min_p`・`repetition_penalty`・`chat_template_kwargs`・`response_format`・`tools` などは可。それ以外は不可）、禁止パラメータ（`prompt_logprobs`・`best_of`・`ignore_eos`・`guided_*`・`structural_tag`・`mm_processor_kwargs`）は不可、数値の上限（`n` ≤ 1、`min_tokens` ≤ 16、`logprobs`・`top_logprobs` ≤ 20、`stop` ≤ 4 件、`logit_bias` ≤ 300 件、`tools` ≤ 64 件・全体 256 KiB、`chat_template_kwargs` は 16 キーまでのスカラーだけ。詳細は即時応答 API の説明を参照）、`max_tokens` は上限（65,536 またはモデルの上限）に切り詰め、画像・動画・音声は base64 の data URL だけ（1 行あたり、OCR 向けモデルは 1 個・その他の画像入力モデルは 4 個まで、1 個 10 MiB まで。URL は不可）。
-- そのほか、各行は JSON オブジェクトで、`custom_id` は空でない文字列、`method` は `POST`、`url` は `/v1/chat/completions`、`body.model` は文字列、`body.messages` は配列であること。
+- そのほか、各行は JSON オブジェクトで、`custom_id` は空でない文字列で **ファイル内で一意**（別の行と重複していると **400** `line N: duplicate custom_id ...`）、`method` は `POST`、`url` は `/v1/chat/completions`、`body.model` は文字列、`body.messages` は配列で、その要素はオブジェクトであること。JSON の入れ子は 100 段まで（超えると 400）。
+- ファイルは **UTF-8** で保存すること。UTF-8 として読めないバイトがあると **400**（`line N: invalid UTF-8 ...`）。先頭の BOM は付いていても受け付け、取り除いて保存する。空のファイル（空行・空白だけのファイルを含む）は **400**。
+- 各行の終わりは **LF**（`\n`）または **CRLF**（`\r\n`）であること。CR（`\r`）だけで区切られたファイルは **400**（`line 1: lines must end with \n (LF or CRLF)`）。
 - 行の中のどの文字列にも NUL 文字（`\u0000`）や不正なサロゲート文字（UTF-8 にできない片割れの文字）を含んではならない。含んでいると、行番号と JSON 内の位置を示した **400** になる（例: `line 2: body.messages[0].content: contains a NUL or an invalid surrogate character (NUL)`）。
 - 行を実行するときにも同じ検査を行う。実行時に不合格になった行は、その行だけが error ファイルに `Request rejected: ...` として出力される。
 
@@ -413,7 +415,7 @@ API キーごとに「処理中・処理待ちの入力トークン数の合計�
 
 - **endpoint**: `/v1/chat/completions` のみ対応
 - **completion_window**: `24h` のみ対応
-- **custom_id**: 入力ファイルの各行で一意であること。重複があるとバッチ全体が `failed` になる
+- **custom_id**: 入力ファイルの各行で一意であること。重複があるとアップロード時に **400**（`line N: duplicate custom_id ...`）になり、ファイルは保存されない（2027 年 1 月〜。上記「[body の検査](#body-validation)」）
 - **ストリーミング**: 非対応。`body` に `stream: true` を指定しても無視され、常に非ストリーミングで実行される
 - **バッチ用モデル**: 即時応答 API で使えるモデルとは別にサーバー側の設定で管理されている。利用できるモデルは [利用可能なモデル一覧](../models.md) の「Batch API」の列を確認すること
 - **ファイル・バッチのスコープ**: 自分がアップロードしたファイル／作成したバッチのみ取得可能。別の API キーで作成したリソースは 404 になる
@@ -442,7 +444,7 @@ API キーごとに「処理中・処理待ちの入力トークン数の合計�
 
 ### 400 Bad Request（line N: ...。アップロード時／バッチ作成時）
 
-アップロード（`POST /v1/files`）時、またはバッチ作成（`POST /v1/batches`）時に、入力ファイルの N 行目が検査に通らなかった（2027 年 1 月〜）。アップロード時に返った場合、ファイルは保存されていない。`detail` の理由（許可リストにないキー、禁止パラメータ、上限超過、URL での画像指定、NUL 文字や不正なサロゲート文字（JSON 内の位置付き）など）を直して、ファイルをアップロードし直す。詳細は「[body の検査](#body-validation)」を参照。
+アップロード（`POST /v1/files`）時、またはバッチ作成（`POST /v1/batches`）時に、入力ファイルの N 行目が検査に通らなかった（2027 年 1 月〜）。アップロード時に返った場合、ファイルは保存されていない。`detail` の理由（`custom_id` の重複（`duplicate custom_id`）、UTF-8 でないバイト（`invalid UTF-8`）、CR だけの改行（`lines must end with \n (LF or CRLF)`）、空のファイル、許可リストにないキー、禁止パラメータ、上限超過、数値の型違い、URL での画像指定、NUL 文字や不正なサロゲート文字（JSON 内の位置付き）、100 段を超える入れ子など）を直して、ファイルをアップロードし直す。詳細は「[body の検査](#body-validation)」を参照。
 
 ### 413 Payload Too Large（アップロード時）
 
@@ -454,7 +456,7 @@ API キーごとに「処理中・処理待ちの入力トークン数の合計�
 
 ### 503 Service Unavailable
 
-`detail` が `Token counting busy, retry` なら、アップロード・バッチ作成時のトークン数の計算が混み合っている。少し待ってから同じリクエストを再送する（2027 年 1 月〜。大きなファイルでは計算に 1 分程度かかることがある）。それ以外は、バッチ API が無効になっている、または使用量の記録・上限の判定に使うデータベースに障害がある。しばらく待ってから再試行し、続く場合は管理者に確認する。
+`detail` が `Token counting busy, retry` なら、アップロード・バッチ作成時のトークン数の計算が混み合っている。少し待ってから同じリクエストを再送する（2027 年 1 月〜。大きなファイルでは計算に 1 分程度かかることがある）。API キーの照合や上限の判定に使うデータベースに一時的に届かないときも 503 になる（`Retry-After: 5`。本文は `{"detail": "Authentication backend temporarily unavailable. Please retry."}` など。データベースの再起動中など）。`Retry-After` の秒数を待ってから再試行する。それ以外は、バッチ API が無効になっている。しばらく待ってから再試行し、続く場合は管理者に確認する。
 
 ### 404 File not found / Batch not found
 
@@ -465,8 +467,7 @@ API キーごとに「処理中・処理待ちの入力トークン数の合計�
 
 以下を確認する。
 
-- 入力 JSONL の形式が正しいか（1 行 1 JSON、改行で区切る）
-- `custom_id` が各行で一意か
+- 入力 JSONL の形式が正しいか（1 行 1 JSON、LF または CRLF で区切る。CR だけの改行・`custom_id` の重複・形式違反はアップロード時の 400 で弾かれるため、2027 年 1 月以降は `failed` の原因にはならない）
 - `method` が `POST`、`url` が `/v1/chat/completions` か
 - `body.model` にバッチ用に設定されたモデル名を指定しているか
 - `body.messages` が存在し、正しい形式か

@@ -54,6 +54,7 @@ Authorization: Bearer <your-api-key>
 - `extra_headers`・`extra_query`・`timeout` は SDK の通信の設定であり、本文のキーではありません。本文（`extra_body` の中を含む）に入れると **400** です。
 - 次のパラメータは受け付けません（**400**）: `prompt_logprobs`、`best_of`、`ignore_eos`、`guided_json`・`guided_regex`・`guided_grammar`・`guided_choice`・`guided_decoding_backend`・`guided_whitespace_pattern`、`structural_tag`、`mm_processor_kwargs`。構造化出力が必要なときは `response_format` の `json_schema`（スキーマ全体は 64 KiB まで、入れ子の深さは 16 まで、`pattern` は 1 つ 256 文字まで。`$ref`・`$defs` は可）をお使いください。
 - 数値の上限: `n` は 1 まで、`min_tokens` は 16 まで、`logprobs` は 20 まで、`stop` は 4 件まで、`logit_bias` は 300 件まで（値は -100〜100）、`stop_token_ids`・`bad_words` は 64 件まで。超えると **400** です。
+- 数値のパラメータは、正しい型で有限の値であることが必要です。数値のパラメータに真偽値（`true`／`false`）を渡すとエラーになります（基本項目の `max_tokens`・`temperature`・`top_p` は **422**、そのほかの許可されたパラメータは **400**。どちらもエラー本文に項目名が入ります）。許可されたパラメータの型違い（文字列での指定など）や、`NaN`・無限大・`1e400` のように数として扱えない値は **400** です（`<キー> must be a finite number` / `<キー> must be an integer`）。`tools[].function` はオブジェクトであること、JSON の入れ子は **100 段まで** であることも検査します（どちらも超えると 400）。
 - `max_tokens` に生成トークン数の上限（**65,536**。モデルの上限がそれより低いときはモデルの上限）を超える値を指定しても、エラーにはならず **上限の値に切り詰めて** 実行します。切り詰めたときは、レスポンスに `X-MaaS-Max-Tokens-Clamped: <適用した値>` ヘッダーが付きます。
 - `cache_salt` はサーバーが API キーごとに設定します。クライアントが指定した値は使われません。
 - リクエスト本文全体の大きさは **32 MiB まで** です（超えると 413）。
@@ -106,7 +107,7 @@ OpenAI Python SDK では `extra_body={"top_k": 20}` のように指定します�
 | `add_special_tokens` | boolean | プロンプトの先頭に特殊トークンを付けるか |
 | `length_penalty`、`skip_special_tokens`、`spaces_between_special_tokens`、`include_stop_str_in_output`、`stop_token_ids`、`bad_words`、`truncate_prompt_tokens`、`return_tokens_as_token_ids` | — | その他の vLLM 拡張。許可リストに含まれ、そのままモデルに渡されます（通常は指定不要です）。`stop_token_ids`・`bad_words` は **64 件まで** |
 
-上の表に **ないキー** を本文に入れると 422 になります。
+許可リストに **無いキー** を本文に入れると 422 になります（許可リストは上の表のキーと `cache_salt` です。`cache_salt` はサーバーが設定し直します）。
 
 ## 使用例
 
@@ -152,8 +153,8 @@ Completions API のトークン使用量は、即時応答 API と同じ使用�
 
 ## エラー
 
-- **400 Bad Request**: モデルが Completions API に対応していない、受け付けないパラメータ（`best_of` など）を指定した、数値の上限を超えた、文字列に NUL 文字や不正なサロゲート文字が含まれている（[再開後のリクエストの受け付け方](#input-rules)）
+- **400 Bad Request**: モデルが Completions API に対応していない、受け付けないパラメータ（`best_of` など）を指定した、数値の上限を超えた、許可リストのパラメータ（`top_k` など）の型が違う・有限の値でない（文字列・真偽値・`NaN`・無限大。`max_tokens`・`temperature`・`top_p` への真偽値は 422）、JSON の入れ子が 100 段を超えている、文字列に NUL 文字や不正なサロゲート文字が含まれている（[再開後のリクエストの受け付け方](#input-rules)）
 - **413 Payload Too Large**: リクエスト本文が 32 MiB を超えた
-- **422 Unprocessable Entity**: 許可リストにないパラメータを本文（`extra_body` の中を含む）に入れた（エラーメッセージにキー名が入ります）、`prompt` が文字列でない、`model`・`prompt` が無い
-- **429 Too Many Requests**: トークンのウィンドウ上限、または同時リクエスト数の上限を超えた（[即時応答 API のエラーハンドリング](chat-completions.md#error-429)）。秒あたりのリクエスト数の上限を超えたときはゲートウェイが `{"error": {...}}` 形式の 429 を返す（[リクエスト数の上限](chat-completions.md#gateway-limits)）
-- **503 Service Unavailable**: 使用量の記録・上限の判定に使うデータベースに障害がある。しばらく待ってから再試行してください
+- **422 Unprocessable Entity**: 許可リストにないパラメータを本文（`extra_body` の中を含む）に入れた（エラーメッセージにキー名が入ります）、`prompt` が文字列でない、`model`・`prompt` が無い、`max_tokens`・`temperature`・`top_p` に真偽値（`true`／`false`）を指定した。形式違反の 422 では `detail` は各エラーの `loc`・`msg`・`type` だけを並べた配列で、送った値は返しません（[即時応答 API の 422](chat-completions.md#error-422)）
+- **429 Too Many Requests**: トークンのウィンドウ上限（`Retry-After: 60`）、サービス全体の同時リクエスト数（`Retry-After: 1`）、または API キー × モデルの同時リクエスト数（`Retry-After: 10`）の上限を超えた（[即時応答 API のエラーハンドリング](chat-completions.md#error-429)）。秒あたりのリクエスト数の上限を超えたときはゲートウェイが `{"error": {...}}` 形式の 429 を返す（[リクエスト数の上限](chat-completions.md#gateway-limits)）
+- **503 Service Unavailable**: 使用量の記録・上限の判定に使うデータベースに障害がある（`Retry-After: 5`）、または API キーの照合に使うデータベースに一時的に届かない（`Retry-After: 5`、本文 `{"detail": "Authentication backend temporarily unavailable. Please retry."}`。すべての API で同じ）。`Retry-After` の秒数を待ってから再試行してください

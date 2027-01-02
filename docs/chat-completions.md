@@ -50,9 +50,10 @@ APIキーは管理者から提供されます。APIキーが無効または期�
 - 次のパラメータは受け付けません（**400**）: `prompt_logprobs`、`best_of`、`ignore_eos`、`guided_json`・`guided_regex`・`guided_grammar`・`guided_choice`・`guided_decoding_backend`・`guided_whitespace_pattern`、`structural_tag`、`mm_processor_kwargs`。構造化出力（JSON での出力）が必要なときは、代わりに `response_format` の `json_schema` をお使いください（スキーマ全体は 64 KiB まで、入れ子の深さは 16 まで、`pattern` は 1 つ 256 文字まで。`$ref`・`$defs` は使えます）。
 - 数値の上限: `n` は 1 まで、`min_tokens` は 16 まで、`logprobs`（整数で指定した場合）と `top_logprobs` は 20 まで、`stop` は 4 件まで、`logit_bias` は 300 件まで。超えると **400** です。
 - そのほかの上限: `logit_bias` の値は -100〜100、`stop_token_ids`・`bad_words` は 64 件まで。`tools`（旧 `functions` も同じ）は 64 件まで、各ツールの `parameters` スキーマは 64 KiB まで、全体で 256 KiB まで。`chat_template_kwargs` は 16 キーまでの平らなオブジェクトで、値は真偽値・数値・256 文字までの文字列だけ（全体で 4 KiB まで）。テンプレートの入力を差し替えるキー（`chat_template`・`tools`・`messages`・`conversation`・`documents`・`add_generation_prompt`・`continue_final_message`・`bos_token`・`eos_token`）は指定できません。いずれも超えたり違反したりすると **400** です。
+- 数値のパラメータは、正しい型で有限の値であることが必要です。数値のパラメータに真偽値（`true`／`false`）を渡すとエラーになります（基本項目の `max_tokens`・`temperature` は **422**、`max_completion_tokens`・`n`・`top_p`・`top_k` などそのほかの許可されたパラメータは **400**。どちらもエラー本文に項目名が入ります）。許可されたパラメータの型違い（文字列での指定など）や、`NaN`・無限大・`1e400` のように数として扱えない値は **400** です（`<キー> must be a finite number` / `<キー> must be an integer`）。`tools[].function` はオブジェクトであること、JSON の入れ子は **100 段まで** であることも検査します（どちらも超えると 400）。
 - `max_tokens`（`max_completion_tokens` も同じ）に、生成トークン数の上限（**65,536**。モデルの上限がそれより低いときはモデルの上限）を超える値を指定しても、エラーにはならず **上限の値に切り詰めて** 実行します。切り詰めたときは、レスポンスに `X-MaaS-Max-Tokens-Clamped: <適用した値>` ヘッダーが付きます。
 - `cache_salt` はサーバーが API キーごとに設定します。クライアントが指定した値は使われません。
-- 画像・動画・音声の添付（`image_url`・`video_url`・`audio_url`・`input_audio`）は、`data:<MIME タイプ>;base64,<データ>` 形式の **base64 の data URL だけ** を受け付けます。`http://`・`https://` などの URL を指定すると **422** です。添付は 1 リクエストあたり、OCR 向けのモデル（`deepseek-ai/DeepSeek-OCR-2` など）では **1 個**、その他の画像入力モデルでは **4 個** までです（超えると 422。エラーメッセージにそのモデルの上限が入ります）。1 個あたりの大きさはデコード後で **10 MiB まで**（超えると 413）です。スキャンした文書の画像は、PNG より小さくなる JPEG で送ることを推奨します。`messages[].content` を配列で書くときの要素の `type` は、`text`・`image_url`・`video_url`・`audio_url`・`input_audio`・`refusal` だけを受け付けます（それ以外は 422）。送り方は [画像を送る](#images) をご覧ください。
+- 画像・動画・音声の添付（`image_url`・`video_url`・`audio_url`・`input_audio`）は、`data:<MIME タイプ>;base64,<データ>` 形式の **base64 の data URL だけ** を受け付けます（`data:` と `;base64,` は大文字・小文字を区別しません）。`http://`・`https://` などの URL を指定すると **422** です。添付は 1 リクエストあたり、OCR 向けのモデル（`deepseek-ai/DeepSeek-OCR-2` など）では **1 個**、その他の画像入力モデルでは **4 個** までです（超えると 422。エラーメッセージにそのモデルの上限が入ります）。1 個あたりの大きさはデコード後で **10 MiB まで**（超えると 413）です。スキャンした文書の画像は、PNG より小さくなる JPEG で送ることを推奨します。`messages[].content` を配列で書くときの要素の `type` は、`text`・`image_url`・`video_url`・`audio_url`・`input_audio`・`refusal` だけを受け付けます（それ以外は 422）。送り方は [画像を送る](#images) をご覧ください。
 - リクエスト本文全体の大きさは **32 MiB まで** です（超えると 413）。
 - 本文のどの文字列にも NUL 文字（`\u0000`）や不正なサロゲート文字（UTF-8 にできない片割れの文字）を含めることはできません。含んでいると、JSON 内の位置を示した **400** を返します（例: `messages[2].content: contains a NUL or an invalid surrogate character (NUL)`）。
 - 使用量の数え方も変わります。[使用量の計上](#accounting) をご覧ください。
@@ -112,7 +113,7 @@ OpenAI Python SDK では、`create()` の引数にない vLLM 拡張のパラメ
 | `chat_template_kwargs` | object | chat template への追加引数（例: `{"enable_thinking": false}`。モデルにより対応が異なります）。**16 キーまで**、値は真偽値・数値・256 文字までの文字列だけ、全体で 4 KiB まで。`chat_template`・`tools`・`messages`・`conversation`・`documents`・`add_generation_prompt`・`continue_final_message`・`bos_token`・`eos_token` は指定不可（違反は 400） |
 | `length_penalty`、`skip_special_tokens`、`spaces_between_special_tokens`、`include_stop_str_in_output`、`stop_token_ids`、`bad_words`、`truncate_prompt_tokens`、`return_tokens_as_token_ids`、`add_generation_prompt`、`continue_final_message`、`add_special_tokens`、`echo` | — | その他の vLLM 拡張。許可リストに含まれ、そのままモデルに渡されます（通常は指定不要です）。`stop_token_ids`（整数の配列）・`bad_words`（文字列の配列）は **64 件まで** |
 
-上の 3 つの表に **ないキー** を本文に入れると 422 になります。
+許可リストに **無いキー** を本文に入れると 422 になります。許可リストには上の 3 つの表のキーのほか、OpenAI 標準の `prompt_cache_key`・`safety_identifier`・`verbosity`・`modalities`・`audio`・`prediction` も含まれます（SDK との互換のために受け付けますが、モデルには渡されません）。`cache_salt` はサーバーが設定し直します（[再開後のリクエストの受け付け方](#input-rules)）。
 
 ## Web 検索（`web_search`） {#web-search}
 
@@ -443,7 +444,7 @@ for chunk in completion:
 
 ### 6. 画像を送る（Python） {#images}
 
-画像・動画入力に対応したモデル（[利用可能なモデル一覧](../models.md) を参照）に画像を送るときは、ファイルを base64 にして `data:<MIME タイプ>;base64,<データ>` 形式の data URL を `image_url.url` に入れます。**`http://`・`https://` の URL は受け付けません（422）。** 添付は 1 リクエストあたり、OCR 向けのモデル（`deepseek-ai/DeepSeek-OCR-2` など）は 1 個、その他の画像入力モデルは 4 個まで（超えると 422）、1 個あたりデコード後 10 MiB まで（超えると 413）です。スキャンした文書は JPEG で送ると小さくなります。
+画像・動画入力に対応したモデル（[利用可能なモデル一覧](../models.md) を参照）に画像を送るときは、ファイルを base64 にして `data:<MIME タイプ>;base64,<データ>` 形式の data URL を `image_url.url` に入れます（`data:` と `;base64,` は大文字・小文字を区別しません）。**`http://`・`https://` の URL は受け付けません（422）。** 添付は 1 リクエストあたり、OCR 向けのモデル（`deepseek-ai/DeepSeek-OCR-2` など）は 1 個、その他の画像入力モデルは 4 個まで（超えると 422）、1 個あたりデコード後 10 MiB まで（超えると 413）です。スキャンした文書は JPEG で送ると小さくなります。
 
 ```python
 import base64
@@ -491,7 +492,7 @@ MIME タイプは画像の形式に合わせます（PNG は `image/png`、JPEG 
 - 即時応答 API のほか、**Completions API と埋め込み API の使用量も同じウィンドウに計上**されます。Batch API の使用量は別のウィンドウです。
 - Web 検索（`web_search`）を使うリクエストは、検索の往復を含む全ターンのトークンが計上されます。
 - 現在の使用量・上限・残量は `GET /v1/usage` で確認できます（[使用量確認 API](usage.md)）。
-- 使用量の記録や上限の判定に使うデータベースに障害があるときは、リクエストを受け付けずに **503** を返します。しばらく待ってから再試行してください。
+- 使用量の記録や上限の判定に使うデータベースに障害があるときは、リクエストを受け付けずに **503** を返します（`Retry-After: 5`）。API キーの照合に使うデータベースに一時的に届かないときも、すべての API が **503** と `Retry-After: 5`、本文 `{"detail": "Authentication backend temporarily unavailable. Please retry."}` を返します。`Retry-After` の秒数を待ってから再試行してください。
 
 ## リクエスト数の上限（ゲートウェイ） {#gateway-limits}
 
@@ -507,7 +508,7 @@ MIME タイプは画像の形式に合わせます（PNG は `image/png`、JPEG 
 | 返すところ | 本文 | ヘッダー |
 |---|---|---|
 | ゲートウェイ（秒あたりのリクエスト数の上限） | `{"error":{"message":"Too many requests","type":"rate_limit_error","code":"rate_limit_exceeded"}}` | `Retry-After: 1` |
-| API 本体（トークンのウィンドウ上限、モデルごとの同時リクエスト数） | `{"detail": "Chat short-window (3h) token limit exceeded. ..."}`、`{"detail": "Too many concurrent requests to ..."}` など（[429 Too Many Requests](#error-429)） | 同時リクエスト数の超過では `Retry-After: 10` |
+| API 本体（トークンのウィンドウ上限、同時リクエスト数） | `{"detail": "Chat short-window (3h) token limit exceeded. ..."}`、`{"detail": "Too many concurrent requests to ..."}` など（[429 Too Many Requests](#error-429)） | トークンのウィンドウ上限（3 時間 / 7 日）では `Retry-After: 60`、サービス全体の同時リクエスト数では `Retry-After: 1`、API キー × モデルの同時リクエスト数では `Retry-After: 10` |
 
 どちらの 429 でも、`Retry-After` の秒数を待ってから再送し、続けて 429 になるときは待ち時間を倍々に延ばす（指数バックオフ）ことを推奨します。並列に送る数は、上の上限とモデルごとの同時リクエスト数の両方に収めてください。
 
@@ -516,7 +517,9 @@ MIME タイプは画像の形式に合わせます（PNG は `image/png`、JPEG 
 Anthropic の Messages API と互換の `POST /v1/messages` と、トークン数を数える `POST /v1/messages/count_tokens` も提供しています。Anthropic 形式のクライアントから、即時応答 API と同じ API キー・同じモデルを使えます。2027 年 1 月の再開以降の扱いは次のとおりです。
 
 - 本文の検査（許可リスト、上限、画像は base64 の data URL だけ、NUL 文字の禁止など）は、即時応答 API と同じ考え方で行います。エラーは Anthropic 形式の本文（`{"type": "error", "error": {"type": ..., "message": ...}}`）で返り、`Retry-After` などのヘッダーは即時応答 API と同じです。
+- `max_tokens`・`temperature`・`top_p`・`top_k` に真偽値（`true`／`false`）を指定すると **422** です（数値だけを受け付けます）。
 - `stop_sequences` は **4 件まで** です（超えると 400）。
+- データベースに一時的に届かないときの **503**（`Retry-After: 5`）など、サーバー側の一時的なエラーは、Anthropic 形式の `error.type` が `overloaded_error` になります（`api_error` ではありません）。
 - `POST /v1/messages/count_tokens` は、API キーごとに **同時 2 件まで** です。超えているときは **503** を返しますので、少し待ってから再試行してください。
 - 使用量は即時応答 API と同じウィンドウに計上されます（[使用量の計上](#accounting)）。秒あたりのリクエスト数の上限（[リクエスト数の上限](#gateway-limits)）も同じです。
 
@@ -532,6 +535,7 @@ APIは以下のHTTPステータスコードを返す可能性があります:
     - 数値の上限を超えた（`n` > 1、`min_tokens` > 16、`logprobs`・`top_logprobs` > 20、`stop` が 5 件以上、`logit_bias` が 301 件以上または値が -100〜100 の外、`stop_token_ids`・`bad_words` が 65 件以上、`tools` が 65 件以上・`parameters` が 64 KiB 超・全体 256 KiB 超、`chat_template_kwargs` が 17 キー以上・スカラー以外の値・4 KiB 超・指定不可のキー）、または型が違う（`tools` が配列でない、`metadata`・`chat_template_kwargs` がオブジェクトでない、`response_format.type` が `text`・`json_object`・`json_schema` 以外、`json_schema` が 64 KiB 超）
     - `extra_headers`・`extra_query`・`timeout` を本文に入れた、`extra_body` の中とトップレベルに同じキーを入れた
     - 本文の文字列に NUL 文字や不正なサロゲート文字が含まれている（`detail` に JSON 内の位置が入ります）
+    - 許可リストのパラメータ（`max_completion_tokens`・`n`・`top_p`・`top_k` など）の型が違う、または有限の値でない（文字列・真偽値・`NaN`・無限大。`detail` は `<キー> must be a finite number` / `must be an integer`。基本項目の `max_tokens`・`temperature` への真偽値は [422](#error-422)）、`tools[].function` がオブジェクトでない、JSON の入れ子が 100 段を超えている
 - **レスポンス例**:
     
     ```json
@@ -580,9 +584,11 @@ APIは以下のHTTPステータスコードを返す可能性があります:
 - **原因**: 次のいずれか
     - 許可リストにないパラメータを本文（`extra_body` の中を含む）に入れた。エラーメッセージにキー名が入ります
     - 画像・動画・音声を `http://`・`https://` などの URL で指定した（base64 の data URL だけを受け付けます。[画像を送る](#images)）
-    - 添付が 1 リクエストで 5 個以上ある
+    - 添付の数が 1 リクエストあたりの上限（OCR 向けのモデルは 1 個、その他の画像入力モデルは 4 個）を超えた。エラーメッセージにそのモデルの上限が入ります（[画像を送る](#images)）
     - `messages[].content` の要素の `type` が `text`・`image_url`・`video_url`・`audio_url`・`input_audio`・`refusal` 以外
     - リクエストの形式が仕様と違う（`model`・`messages` が無い、`messages` の要素がオブジェクトでない、型の不一致）
+    - `max_tokens`・`temperature` に真偽値（`true`／`false`）を指定した（数値だけを受け付けます。そのほかの数値パラメータへの真偽値は [400](#error-400)）
+- **レスポンスの形**: 許可リスト・添付の検査で返す 422 の `detail` は文字列です。形式違反（`model`・`messages` が無いなど）の 422 では、`detail` は各エラーの `loc`（JSON 内の位置）・`msg`・`type` だけを並べた配列で、送った値そのものは返しません
 - **レスポンス例**:
 
     ```json
@@ -597,12 +603,20 @@ APIは以下のHTTPステータスコードを返す可能性があります:
     }
     ```
 
+    ```json
+    {
+      "detail": [
+        {"loc": ["body", "messages"], "msg": "Field required", "type": "missing"}
+      ]
+    }
+    ```
+
 - **対処法**: メッセージに示されたキーや位置を直す。vLLM 拡張のパラメータは [許可リスト](#vllm-params) にあるものだけを使う
 
 ### 429 Too Many Requests {#error-429}
 
 - **原因**: 短期ウィンドウまたは長期ウィンドウのトークン上限を超えた（処理中のリクエストの見積もり分も含めて判定します。[使用量の計上](#accounting)）、もしくは同時リクエスト数が上限を超えた（API キー × モデルの上限は [同時に投げてよい数](#concurrency)）。秒あたりのリクエスト数の上限を超えたときはゲートウェイが 429 を返しますが、本文は `{"error": {...}}` の形で `Retry-After: 1` が付きます（[リクエスト数の上限](#gateway-limits)）
-- **レスポンス例（短期ウィンドウ超過）**:
+- **レスポンス例（短期ウィンドウ超過。`Retry-After: 60` ヘッダーが付く）**:
 
     ```json
     {
@@ -610,7 +624,7 @@ APIは以下のHTTPステータスコードを返す可能性があります:
     }
     ```
 
-- **レスポンス例（長期ウィンドウ超過）**:
+- **レスポンス例（長期ウィンドウ超過。`Retry-After: 60` ヘッダーが付く）**:
 
     ```json
     {
@@ -618,7 +632,7 @@ APIは以下のHTTPステータスコードを返す可能性があります:
     }
     ```
 
-- **レスポンス例（同時リクエスト数超過）**:
+- **レスポンス例（サービス全体の同時リクエスト数超過。`Retry-After: 1` ヘッダーが付く）**:
 
     ```json
     {
@@ -635,14 +649,14 @@ APIは以下のHTTPステータスコードを返す可能性があります:
     ```
 
 - **対処法**:
-    - しばらく待ってから再試行する（短期ウィンドウは時間が経つほど古い使用量がウィンドウから外れる）
+    - `Retry-After` の秒数（ウィンドウ上限では 60 秒）を待ってから再試行する（短期ウィンドウは時間が経つほど古い使用量がウィンドウから外れる）
     - 同時リクエスト数の超過なら、実行中のリクエストが終わるのを待つか `Retry-After` の秒数を空けて再送する。並列数を上限より少なくする（[同時に投げてよい数](#concurrency)）
     - 投入前に `GET /v1/usage` で現在の使用量・残量を確認する。詳細は [使用量確認 API](usage.md) を参照
     - 上限の引き上げが必要な場合は管理者に依頼する
 
 ### 500 Internal Server Error
 
-- **原因**: サーバー内部の想定外のエラー。モデル側のエラーは別で、`Upstream LLM error (<モデル側のコード>): ...` の形でモデル側のステータスコードがそのまま返ります
+- **原因**: サーバー内部の想定外のエラー。モデル側のエラーは別で、`detail` が `Upstream LLM error (<モデル側のコード>): <モデル側のメッセージ>` の形になります。モデル側が 4xx を返したときはそのコードのまま、5xx や標準外のコードを返したときは **502** で返ります（下の「502 / 503 / 504」）
 - **レスポンス例**:
     
     ```json
@@ -651,14 +665,21 @@ APIは以下のHTTPステータスコードを返す可能性があります:
     }
     ```
     
+- **補足**: API の処理に入る前（認証や本文の大きさの検査の段階）で起きた想定外のエラーでは、`{"detail": "Internal server error"}` だけが返り、`request_id` は付きません
 - **対処法**:
     - しばらく待ってから再試行
-    - 問題が続く場合は、`request_id` を添えて管理者に連絡
+    - 問題が続く場合は、`request_id`（付いていれば）を添えて管理者に連絡
 
 ### 502 / 503 / 504
 
-- **原因**: 上流のモデルへの接続に失敗した（502）、モデルからの応答がタイムアウトした（504）、または使用量の記録・上限の判定に使うデータベースに障害がある（503。この場合はリクエストを受け付けません）
-- **対処法**: しばらく待ってから再試行。問題が続く場合は管理者に連絡
+- **原因**: 上流のモデルへの接続に失敗した、またはモデル側が 5xx（標準外のコードを含む）を返した（502。後者は `detail` が `Upstream LLM error (<モデル側のコード>): <モデル側のメッセージ>`）、モデルからの応答がタイムアウトした（504）、使用量の記録・上限の判定に使うデータベースに障害がある（503。`Retry-After: 5`。この場合はリクエストを受け付けません）、または API キーの照合に使うデータベースに一時的に届かない（503。`Retry-After: 5`。データベースの再起動中など。すべての API で同じ）
+- **レスポンス例（API キーの照合に使うデータベースに届かない。`Retry-After: 5` ヘッダーが付く）**:
+
+    ```json
+    {"detail": "Authentication backend temporarily unavailable. Please retry."}
+    ```
+
+- **対処法**: `Retry-After` の秒数（無ければ数秒）待ってから再試行。問題が続く場合は管理者に連絡
 
 ### エラーハンドリングの実装例
 

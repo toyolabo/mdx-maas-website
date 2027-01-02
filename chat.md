@@ -2,7 +2,7 @@
 layout: page
 title: チャットサービス利用案内（休止中）
 description: mdx-MaaS のチャットサービス（Chat UI）は、2026年12月9日より当面の間休止しています。利用申請の受付も停止しています。再開の予定が決まり次第、アップデート履歴でお知らせします。API はユーザーポータルの案内からご利用いただけます。
-last_modified_at: 2026-12-26
+last_modified_at: 2026-12-27
 ---
 
 <div class="site-notice" markdown="1">

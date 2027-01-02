@@ -9,10 +9,10 @@ mdx-MaaS ポータルサイトのソースです。GitHub Pages（Jekyll / minim
 | ファイル | ページ | 備考 |
 | --- | --- | --- |
 | `index.md` | mdx-MaaS ユーザーポータル（トップ） | サイトのルート。API の利用案内・申請手順・FAQ |
-| `chat.md` | チャットサービス利用案内 | 学認以外のアカウント（mdx Local ID）でチャットを使う方向け。ナビには表示しない（ユーザーポータルの FAQ からのみリンク）。「利用の前提」セクション内に学認ユーザー向けページ（`chat-gakunin.md`）への導線あり |
-| `chat-gakunin.md` | チャットサービス利用案内（学認ユーザー向け） | 学認（東京大学・大阪大学など）でチャットを使う方向け。ナビには表示しない（ユーザーポータルの FAQ と `chat.md` からリンク）。学認ログイン URL は `https://sp.maas.mdx1.jp`（学認以外は `https://local.maas.mdx1.jp`） |
+| `chat.md` | チャットサービス利用案内（休止中） | 2026-12-27 から休止のお知らせだけのページ（チャットサービスは 2026-12-09 から休止、API 再開後も当面休止）。外部からリンクされているためファイルは残す。ナビには表示しない（ユーザーポータルの FAQ と `chat-gakunin.md` からリンク）。再開するときは git の履歴（2026-12-25 以前）から申請手順・ログイン URL の案内を戻す |
+| `chat-gakunin.md` | チャットサービス利用案内（学認ユーザー向け・休止中） | 同上（学認ユーザー向け）。ナビには表示しない（ユーザーポータルの FAQ と `chat.md` からリンク） |
 | `updates.md` | アップデート履歴 | ナビに表示 |
-| `models.md` | 利用可能なモデル一覧 | モデルごとの説明。ユーザーポータル・チャットサービス利用案内・API ドキュメントからリンク |
+| `models.md` | 利用可能なモデル一覧 | モデルごとの説明。ユーザーポータル・API ドキュメント・チャットサービス利用案内（休止中）からリンク |
 | `docs/chat-completions.md` | 即時応答 API（Chat Completions API） | API の使い方。ユーザーポータルの「API エンドポイント」からリンク |
 | `docs/batch.md` | Batch API（バッチ推論） | 同上 |
 | `docs/embeddings.md` | 埋め込み API（Embeddings API） | 同上 |
@@ -55,7 +55,8 @@ mdx-MaaS ポータルサイトのソースです。GitHub Pages（Jekyll / minim
 - **アップデート履歴の追加**: `updates.md` の先頭（説明文の下）に日付見出しと箇条書きを追記します。書式はファイル内のコメントを参照してください。
 - **利用可能なモデルの追加・変更**: `_data/models.yml` を編集します。モデル一覧ページ（`models.md`）とトップページの表の両方に反映されます。あわせて `models.md` と `index.md` の `last_modified_at` も更新してください。
   - モデル一覧の正式版はこのサイトです。以前使っていた Google スプレッドシートは更新しません。
-- **画像の差し替え**: `assets/images/api.png`（ユーザーポータル）と `assets/images/chat.png`（チャット利用案内）を同名で上書きしてください。
+- **画像の差し替え**: `assets/images/api.png`（ユーザーポータル）と `assets/images/chat.png`（チャット利用案内。チャットサービスの休止中はページから参照していない）を同名で上書きしてください。
+- **API の入力ルール（受け付けるパラメータ・上限・ステータスコード）の正本は API プロキシの実装**です。プロキシ側の許可リストや上限値を変えたときは、`docs/chat-completions.md`・`docs/completions.md`・`docs/embeddings.md`・`docs/batch.md`・`docs/usage.md` の数値も合わせて直してください。
 
 ## ローカルプレビュー（任意）
 

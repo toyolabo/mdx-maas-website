@@ -169,7 +169,7 @@
 - name: buddhist-nlp/gemma-2-mitra-it
   description: |
     Dharmamitra の Gemma-2 9B 翻訳モデル（ベース）。サンスクリット等から指定言語への翻訳向け。
-    Completions API（POST /v1/completions）専用。学習時プロンプト全文を prompt に入れる（例: Please translate into English: … 🔽 Translation::）。改行は 🔽 に置き換え、stop に # を指定する。即時応答 API・チャットサービスでは使えない。
+    Completions API（POST /v1/completions）専用。学習時プロンプト全文を prompt に入れる（例: Please translate into English: … 🔽 Translation::）。改行は 🔽 に置き換え、stop に # を指定する。即時応答 API では使えない。
     本モデルは Gemma 2 系の Model Derivative であり、下記の利用条件・禁止用途に従うこと。
   chat: false
   batch: false
@@ -185,7 +185,7 @@
 - name: yzk/mitra-samhita-translation
   description: |
     上記 Mitra ベース上の LoRA。サンスクリット（Saṃhitā）から英語への翻訳向け。
-    Completions API 専用。学習時プロンプト全文を prompt に入れる（### Input: / ### Translation:）。推奨 stop: "\n### Input:"、"\n### Commentary:"、"\n### Translation:"、"\n###"。即時応答 API・チャットサービスでは使えない。
+    Completions API 専用。学習時プロンプト全文を prompt に入れる（### Input: / ### Translation:）。推奨 stop: "\n### Input:"、"\n### Commentary:"、"\n### Translation:"、"\n###"。即時応答 API では使えない。
     本モデルは Gemma 2 系の Model Derivative であり、下記の利用条件・禁止用途に従うこと。
   chat: false
   batch: false
@@ -201,7 +201,7 @@
 - name: yzk/gemma-2-mitra-it-rigveda-translation-jb-commentary
   description: |
     上記 Mitra ベース上の LoRA。リグ・ヴェーダの英訳（commentary 付き入力）向け。
-    Completions API 専用。学習時プロンプト全文を prompt に入れる（### Input: / ### Commentary: / ### Translation:）。推奨 stop: "\n### Input:"、"\n### Commentary:"、"\n### Translation:"、"\n###"。即時応答 API・チャットサービスでは使えない。
+    Completions API 専用。学習時プロンプト全文を prompt に入れる（### Input: / ### Commentary: / ### Translation:）。推奨 stop: "\n### Input:"、"\n### Commentary:"、"\n### Translation:"、"\n###"。即時応答 API では使えない。
     本モデルは Gemma 2 系の Model Derivative であり、下記の利用条件・禁止用途に従うこと。
   chat: false
   batch: false
